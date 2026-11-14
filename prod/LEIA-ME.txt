@@ -51,3 +51,28 @@ HTTPS (recomendado)
 -------------------
 Ative o certificado SSL gratuito da sua hospedagem (Let's Encrypt) para o
 site abrir com cadeado. Nenhuma mudança nos arquivos é necessária.
+
+SEGURANÇA (CSP) — LEIA ANTES DE EDITAR O <head>
+-----------------------------------------------
+Toda página tem, logo após o viewport, a meta "Content-Security-Policy". Ela
+diz ao navegador de onde o site pode carregar coisas e bloqueia o resto
+(scripts injetados, imagens de terceiros, etc.). Hoje estão liberados:
+  - o próprio site (scripts, estilos, imagens, vídeos, fontes)
+  - Google Fonts (fonts.googleapis.com e fonts.gstatic.com)
+  - Google Maps nos iframes (maps.google.com e www.google.com)
+
+Se você:
+  • adicionar um serviço novo (Analytics, Pixel, YouTube, chat, outro mapa)
+    → inclua o domínio dele na diretiva certa da CSP, em TODAS as páginas.
+    Sem isso o navegador bloqueia e o recurso simplesmente não aparece.
+  • alterar o <script> pequeno do tema (o "try{if(localStorage...") ou
+    criar outro <script> sem src
+    → o hash 'sha256-...' da CSP deixa de bater e o script é bloqueado.
+    Gere o hash novo com:
+      printf '%s' 'CONTEUDO_DO_SCRIPT' | openssl dgst -sha256 -binary | base64
+    e troque na CSP de todas as páginas.
+Para conferir: abra o site, F12 → Console. Bloqueios da CSP aparecem como
+"Refused to ..." ou "violates the following Content Security Policy".
+
+O arquivo .well-known/security.txt informa o contato para quem encontrar uma
+falha de segurança. Ele vence em 14/11/2027 — atualize a linha "Expires".

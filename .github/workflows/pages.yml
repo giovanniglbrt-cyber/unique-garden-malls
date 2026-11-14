@@ -25,6 +25,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Montar o site
         run: |
           mkdir _site
@@ -32,6 +34,13 @@ jobs:
           for v in v1 v2 v3; do
             if [ -d "$v" ]; then cp -r "$v" "_site/$v"; fi
           done
+          # Seguranca: as versoes antigas continuam acessiveis pelo link,
+          # mas nao entram no Google (so no site publicado; os arquivos do
+          # repositorio ficam intactos, para a v3 poder virar prod sem ajuste).
+          find _site/v1 _site/v2 _site/v3 -name '*.html' -exec \
+            sed -i 's|<meta name="robots" content="index, follow">|<meta name="robots" content="noindex, nofollow">|' {} + 2>/dev/null || true
+          # O LEIA-ME e instrucao interna de hospedagem, nao precisa ficar publico
+          find _site -name 'LEIA-ME.txt' -delete
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
